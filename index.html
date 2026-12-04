@@ -130,6 +130,7 @@ ol.steps li::before{content:counter(f,decimal-leading-zero);font:800 1rem/1.6 va
 .tabs .tl button{border:0;background:none;padding:10px 12px 8px;font:800 .72rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:3px solid transparent;transition:color .2s,border-color .2s}
 .tabs .tl button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--terra)}
 .tabs .tp{padding:12px 0 0;display:grid;gap:8px}
+.tabs .tp ol{margin:0;padding-left:1.3em;display:grid;gap:4px}
 
 /* промпт */
 .prompt{background:var(--ink);color:var(--code-fg);max-width:780px}
@@ -287,7 +288,11 @@ const L = {
  pmpsign:{t:'app.postmypost.io/signup',u:'https://app.postmypost.io/signup'},
  pmpprice:{t:'postmypost.io/prices',u:'https://postmypost.io/prices'},
  pmpmcp:{t:'Инструкция Postmypost: коннектор для Claude',u:'https://help.postmypost.io/docs/mcp/getting-started/claude/'},
- mcmcp:{t:'Инструкция Metricool: коннектор для Claude',u:'https://help.metricool.com/en/article/how-to-connect-metricools-mcp-with-claude-0l84v/'}
+ mcmcp:{t:'Инструкция Metricool: коннектор для Claude',u:'https://help.metricool.com/en/article/how-to-connect-metricools-mcp-with-claude-0l84v/'},
+ mcgpt:{t:'Инструкция Metricool: ChatGPT',u:'https://help.metricool.com/how-to-connect-metricools-mcp-with-chatgpt-0lrl3'},
+ pmpgpt:{t:'Инструкция Postmypost: ChatGPT',u:'https://help.postmypost.io/docs/mcp/getting-started/chatgpt/'},
+ pmpcodex:{t:'Инструкция Postmypost: Codex',u:'https://help.postmypost.io/docs/mcp/getting-started/codex'},
+ codexmcp:{t:'Справка OpenAI: коннекторы в Codex',u:'https://learn.chatgpt.com/docs/extend/mcp?surface=app'}
 };
 const LESSONS = [
 /* ================= 3.1 ================= */
@@ -702,6 +707,13 @@ ELEVENLABS_VOICE_ID=
   {warn:'В Google Диск для публикации кладём только свои готовые ролики — без клиентских документов и данных. Пароли и токены в чат не вставляем: вход — в окне самого сервиса.'},
   {note:'По справке Metricool: на бесплатном Claude подключается только один коннектор, а Claude Code работает с тарифа Pro. Metricool берёт видео по ссылке: я кладу ролики в Google Диск, и агент берёт ссылку коннектором Google Drive [проверить на вашем тарифе Metricool]. Postmypost принимает видео напрямую через коннектор.'},
   {links:['mcmcp','pmpmcp']}]},
+ {h:'ChatGPT и Codex: тот же автопостинг',s:'Коннекторы те же, меняется место настройки',c:[
+  {p:'Работаете в ChatGPT или Codex — промпты 1–4 из блока выше подходят. Меняются две вещи: где подключать коннекторы и в каком файле агент хранит правила. В Codex это <b>AGENTS.md</b> вместо CLAUDE.md. ChatGPT и Codex из России работают только с VPN.'},
+  {table:{h:['Что','Claude','ChatGPT','Codex'],r:[['Metricool','Connectors → каталог → Connect','Apps → Metricool → Connect','Settings → MCP servers или терминал'],['Postmypost','Add custom connector','режим разработчика → Create','Settings → MCP servers или терминал'],['Правила публикации','CLAUDE.md','инструкции проекта','AGENTS.md'],['Папка с роликами','видит (вкладка Code)','не видит','видит'],['Каждый день','запланированная задача','через Codex','автоматизации [проверить]']]}},
+  {tabs:{'ChatGPT':'<p><b>Metricool</b> есть в ChatGPT готовым приложением.</p><ol><li>chatgpt.com → слева <b>Apps</b> (Приложения) → найдите Metricool</li><li><b>Connect</b> → <b>Sign in with Metricool for Social Media</b></li><li>Войдите в Metricool → <b>Grant access</b></li></ol><p><b>Postmypost</b> подключается как свой коннектор. Нужен ChatGPT Plus, Pro или Enterprise и режим разработчика.</p><ol><li>Профиль слева внизу → <b>Settings</b> → <b>Connected apps</b> (или Apps &amp; Connectors)</li><li><b>Advanced settings</b> → включите <b>Developer Mode</b> → подтвердите</li><li><b>Create</b> (или Add custom connector): Name — <code>Postmypost</code>, URL — <code>https://mcp.postmypost.io/mcp</code></li><li><b>Save</b> → подтвердите, что доверяете приложению</li><li>В новом чате включите коннектор через «+»</li></ol><p>ChatGPT в браузере не видит папку с роликами на компьютере. В нём удобно проверить коннекторы промптом 1 и разобрать статистику. Ежедневную публикацию из папки делаем в Codex.</p>','Codex':'<p>Codex — это приложение ChatGPT для компьютера, Codex в терминале и расширение для VS Code. Коннекторы у них общие: подключили один раз, и они работают везде.</p><p><b>В приложении:</b></p><ol><li><b>Settings</b> → <b>MCP servers</b> → <b>Add server</b></li><li>Тип <b>Streamable HTTP</b>. Metricool: имя <code>metricool</code>, адрес <code>https://ai.metricool.com/mcp</code>. Postmypost: имя <code>postmypost</code>, адрес <code>https://mcp.postmypost.io/mcp</code></li><li><b>Save</b> → <b>Restart</b> → у сервера нажмите <b>Authenticate</b> и войдите в сервис</li><li>В чате наберите <code>/mcp</code>: оба сервера должны быть в списке</li></ol><p><b>В терминале:</b><br><code>codex mcp add metricool --url https://ai.metricool.com/mcp</code><br><code>codex mcp login metricool</code><br><code>codex mcp add postmypost --url https://mcp.postmypost.io/mcp</code><br><code>codex mcp list</code></p><p>Если Postmypost просит вход — <code>codex mcp login postmypost</code>. Если просит токен, его кладём не в чат, а в файл настроек на своём компьютере — по инструкции Postmypost (ссылка ниже).</p><p>Правила публикации агент пишет в <b>AGENTS.md</b>: в промптах 2–4 замените «CLAUDE.md» на «AGENTS.md». Ежедневный запуск — через автоматизации Codex [проверить на дату записи].</p>'}},
+  {warn:'Коннектор в любом приложении даёт право публиковать от вашего имени. Пароли и токены в чат не вставляем: вход — в окне самого сервиса, токен — только в настройки на своём компьютере. Первый ролик — черновиком.'},
+  {note:'Проверено по справкам Metricool, Postmypost и OpenAI на 04.12.2026. Названия кнопок в ChatGPT и Codex меняются часто — сверяйте [проверить на дату записи].'},
+  {links:['mcgpt','pmpgpt','pmpcodex','codexmcp']}]},
  {h:'Аналитика: что зашло',s:'Смотрим не только просмотры',c:[
   {table:{h:['Метрика','Что значит','На что влияет'],r:[['Досмотр > 3 с','сколько не пролистали сразу','сила хука и обложки'],['Средний просмотр','сколько секунд смотрят','темп и длина'],['Сохранения','ролик полезен «на потом»','темы для повторов'],['Комментарии','тема цепляет','кодовое слово, заявки'],['Медиана','обычный ролик аккаунта','с чем сравнивать хит']]}},
   {p:'Мои цифры за 01.10–30.11.2026 (выгрузка Metricool): Instagram — 36 публикаций, 4 052 просмотра, медиана 119; YouTube — 19 публикаций, 5 662 просмотра, медиана 130. Лучший ролик «Обычное утро с моим ИИ-сотрудником» — 477 просмотров, досмотр первых 3 секунд 51,4%, в 4 раза выше медианы.'},
